@@ -53,10 +53,13 @@
     width:100%; flex:1; user-select:none;
   }
   .giant img { width: 88vw; max-height: 60svh; height:auto; display:block; }
-  .p-hero { justify-content:flex-start; align-items:flex-start; }
-  .p-hero .giant { flex:0 0 auto; justify-content:flex-start; padding: 56px 20px 0; }
-  .p-hero .giant img { width: min(40vw, 640px); max-height:none; }
-  @media (max-width: 600px) { .p-hero .giant img { width: 100%; } .p-hero .corner.bl { max-width: 60vw; } }
+  /* Hero : wordmark pleine largeur (marges 5.5vw), labels en bas, cf. maquette */
+  .p-hero { --m: clamp(20px, 5.5vw, 96px); justify-content:flex-start; align-items:flex-start; }
+  .p-hero .giant { flex:0 0 auto; justify-content:flex-start; padding: clamp(64px, 8svh, 110px) var(--m) 0; margin:0; }
+  .p-hero .giant img { width: min(100%, calc((100svh - clamp(64px, 8svh, 110px) - 200px) * 2.27)); max-height:none; }
+  .p-hero .corner { font-size: clamp(17px, 3vw, 46px); font-weight:700; line-height:1.15; }
+  .p-hero .corner.bl { left: var(--m); bottom: clamp(24px, 8svh, 96px); }
+  .p-hero .corner.br { right: var(--m); bottom: clamp(24px, 8svh, 96px); }
   .p-office { background: #FFFFFF; color: #CD001A; }
   .p-office .giant { padding: 0 20px; }
   .office-word { font-weight:900; font-size: 27vw; line-height:.78; letter-spacing:-.065em; text-transform:uppercase; white-space:nowrap; width:max-content; }
@@ -149,7 +152,7 @@
 <!-- HERO -->
 <section class="panel p-hero" id="top">
   <h1 class="giant"><img src="assets/KAFE_logotype_black.png" alt="Kafé"></h1>
-  <div class="corner bl">Specialty coffee &amp; healthy food</div>
+  <div class="corner bl">Specialty coffee &amp;<br>healthy food</div>
   <div class="corner br">Eat in<br>Take away<br>Pick up</div>
 </section>
 
