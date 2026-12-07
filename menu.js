@@ -208,7 +208,13 @@ const KAFE_OFFICE = {
     { id: "gateau", name: "Part de gâteau du moment", price: "5.0" },
     { id: "granola", name: "Barre de granola", price: "3.5" },
   ],
-  clients: ["COSMO5", "Monks", "Hexa", "Rune"],
+  // Logos blancs (fond rouge). k = facteur de hauteur pour équilibrer optiquement.
+  clients: [
+    { name: "COSMO5", logo: "assets/clients/cosmo5.png", k: 1.25, tint: true },
+    { name: "Monks", logo: "assets/clients/monks.svg", k: 1.05 },
+    { name: "Hexa", logo: "assets/clients/hexa.svg", k: 1.0 },
+    { name: "Rune", logo: "assets/clients/rune.png", k: 0.95, tint: true },
+  ],
 };
 
 /* Business info — also single source of truth */

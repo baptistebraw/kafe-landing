@@ -72,10 +72,16 @@
   }
 
   /* ---------- CLIENTS : le seul aplat rouge avec la commande ---------- */
-  .clients { background: var(--red); color: var(--white); padding: 28px 20px 32px; }
-  .clients p { font-size:15px; font-weight:500; margin:0 0 6px; }
-  .clients ul { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; justify-content:space-between; column-gap: 24px; row-gap: 4px; }
-  .clients li { font-weight:900; text-transform:uppercase; letter-spacing:-.03em; font-size: clamp(34px, 6.4vw, 104px); line-height:.95; }
+  .clients { background: var(--red); color: var(--white); padding: 28px 0 36px; overflow:hidden; }
+  .clients p { font-size:15px; font-weight:500; margin:0 20px 22px; }
+  .logo-marquee { overflow:hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+  .logo-track { display:flex; width:max-content; list-style:none; margin:0; padding:0; animation: logos 30s linear infinite; }
+  .logo-marquee:hover .logo-track { animation-play-state: paused; }
+  .logo-track li { flex:0 0 auto; display:flex; align-items:center; padding: 0 clamp(32px, 5vw, 80px); height: clamp(48px, 6vw, 88px); }
+  .logo-track img { display:block; height: calc(clamp(26px, 3.4vw, 50px) * var(--k, 1)); width:auto; }
+  .logo-track img.tint { filter: brightness(0) invert(1); }
+  @keyframes logos { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .logo-track { animation:none; flex-wrap:wrap; width:auto; justify-content:center; } .logo-track li[aria-hidden] { display:none; } }
 
   /* ---------- FORMULES ---------- */
   .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
@@ -222,7 +228,7 @@
 
 <section class="clients" aria-labelledby="clients-t">
   <p id="clients-t">Ils commandent déjà pour leurs équipes</p>
-  <ul id="clientList"></ul>
+  <div class="logo-marquee"><ul class="logo-track" id="clientList"></ul></div>
 </section>
 
 <main>
@@ -352,7 +358,12 @@
   const state = {}; // id -> quantité
 
   /* ---- Clients ---- */
-  $('clientList').innerHTML = O.clients.map(c => '<li>' + esc(c) + '</li>').join('');
+  /* Bandeau logos : la liste est répétée pour remplir l'écran, puis doublée pour une boucle sans saut (-50 %). */
+  (function(){
+    const one = O.clients.map(c => '<li><img src="' + esc(c.logo) + '" alt="' + esc(c.name) + '" style="--k:' + (c.k || 1) + '"' + (c.tint ? ' class="tint"' : '') + '></li>').join('');
+    const hidden = one.replace(/<li>/g, '<li aria-hidden="true">').replace(/alt="[^"]*"/g, 'alt=""');
+    $('clientList').innerHTML = one + hidden.repeat(5); // 6 jeux : la moitié (3 jeux) défile puis boucle
+  })();
 
   /* ---- Stepper ---- */
   function stepper(id, label) {
