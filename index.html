@@ -262,7 +262,8 @@
     return '<span class="price">' + p + ' €</span>';
   }
   function rowEl(it) {
-    const tag = it.tag === "v" ? ' <span class="v">Végé</span>' : '';
+    const tags = (it.tag || '').split(' ');
+    const tag = (tags.includes('v') ? ' <span class="v">Végé</span>' : '') + (tags.includes('gf') ? ' <span class="v">Sans gluten</span>' : '');
     const desc = it.desc ? '<span class="desc">' + it.desc + '</span>' : '<span class="dots"></span>';
     return '<div class="menu-row" data-name="' + it.name.replace(/"/g,'&quot;') + '" data-price="' + it.price + '">' +
       '<span class="name">' + it.name + tag + '</span>' + desc + priceEl(it.price) + '</div>';

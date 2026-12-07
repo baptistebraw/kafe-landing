@@ -12,9 +12,33 @@ const KAFE_MENU = {
     label: "Food",
     groups: [
       {
+        title: "Winter specials",
+        note: "Le temps de l'hiver",
+        sub: [
+          {
+            title: "Savoury",
+            items: [
+              { name: "Spiced soup", desc: "Carotte, butternut, lait de coco, épices", price: "5.0" },
+              { name: "Toasted sourdough", desc: "Carottes rôties au cumin, comté, oignon rouge", price: "8.5" },
+              { name: "Scone tome de Savoie", desc: "Compotée maison", price: "5.0" },
+            ],
+          },
+          {
+            title: "Sweet treats",
+            items: [
+              { name: "Fudgy brownie", desc: "Chocolat, noix de pécan", price: "5.0" },
+              { name: "Apple cider cake", desc: "Pomme, cidre", price: "5.0" },
+              { name: "Cinnamon roll cookie", desc: "", price: "4.0" },
+            ],
+          },
+        ],
+      },
+      {
         title: "Breakfast & snack",
         note: "Fait maison, chaque matin rue Martel",
         items: [
+          { name: "Assiette Kafé", desc: "Pain aux graines maison toasté, beurre salé, œuf mimosa, peanut butter, compotée de fruits de saison", price: "8.5", tag: "v gf" },
+          { name: "Granola bowl de saison", desc: "Yaourt grec, granola maison, fruits de saison, herbes fraîches", price: "9.0", tag: "v" },
           { name: "Chia pudding", desc: "Lait végétal, graines de chia, fruits de saison", price: "6.0", tag: "v" },
           { name: "Overnight oats", desc: "Avoine, yaourt végétal, fruits de saison, compotée maison, purée de noisette", price: "6.0", tag: "v" },
           { name: "Skyr granola", desc: "Skyr, granola maison", price: "5.0", tag: "v" },
@@ -60,6 +84,15 @@ const KAFE_MENU = {
   drinks: {
     label: "Drinks",
     groups: [
+      {
+        title: "Winter specials",
+        note: "Le temps de l'hiver",
+        items: [
+          { name: "Hot lemon & ginger", desc: "Avec OyeYaar", price: "6.0" },
+          { name: "Salted maple cinnamon latte", desc: "Sirop d'érable, sel, cannelle", price: "7.0" },
+          { name: "Homemade spiced chai", desc: "Chaï maison aux épices", price: "5.0" },
+        ],
+      },
       {
         title: "Coffee",
         note: "Torréfié par Fève",
