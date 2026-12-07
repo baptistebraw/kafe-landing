@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Kafé | Carte à imprimer</title>
+<link rel="stylesheet" href="colors_and_type.css">
+<!--
+  Carte A5 imprimable, générée depuis Supabase (tables menu_sections / menu_items).
+  Ouverte depuis l'artefact « Carte Kafé ». Paramètres :
+    s     = ids de rubriques, séparés par des virgules (ex. s=9,1 : Winter drinks + Winter food)
+    t     = titre manuscrit (sinon print_title de la 1re rubrique, sinon son titre)
+    deco  = winter | none (par défaut : winter si le titre contient « winter »)
+    desc  = 0 pour masquer les descriptions
+  Seuls les éléments visibles sont imprimés (même règle que le site).
+-->
+<style>
+  @font-face { font-family: 'Caveat'; src: url('fonts/Caveat-Bold.woff2') format('woff2'); font-weight: 700; font-display: block; }
+  @page { size: 148mm 210mm; margin: 0; }
+  :root { --red: #D7334F; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: var(--font-sans); color: var(--kafe-ink); }
+
+  .bar { position: sticky; top: 0; z-index: 5; display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap; padding: 12px 16px; background: #191919; color: #fff; font-size: 14px; }
+  .bar button { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 10px 18px; background: var(--red); color: #fff; cursor: pointer; }
+  .bar small { opacity: .7; }
+  .wrap { background: #d9d4c8; padding: 32px; display: flex; flex-direction: column; align-items: center; gap: 24px; min-height: calc(100vh - 56px); }
+  .msg { font-size: 15px; background: #fff; padding: 16px 20px; border-radius: 8px; max-width: 520px; }
+
+  .sheet { position: relative; width: 148mm; height: 210mm; background: #fff; box-shadow: 0 8px 40px rgba(0,0,0,.18);
+           padding: 16mm 15mm 13mm; display: flex; flex-direction: column; align-items: center; text-align: center; overflow: hidden; }
+  .title { font-family: 'Caveat', cursive; font-weight: 700; font-size: 45pt; line-height: .9; color: var(--red); transform: rotate(-4deg); margin: 4mm 0 9mm; position: relative; z-index: 1; flex: none; }
+  .body { margin: auto 0; width: 100%; display: flex; flex-direction: column; gap: calc(8mm * var(--k, 1)); position: relative; z-index: 1; }
+  .grp h2 { margin: 0 0 calc(3.5mm * var(--k, 1)); font-weight: 900; font-size: 10pt; text-transform: uppercase; letter-spacing: .14em; color: var(--red); }
+  .items { display: flex; flex-direction: column; gap: calc(3mm * var(--k, 1)); }
+  .it .nm { font-weight: 400; font-size: calc(15.5pt * var(--k, 1)); line-height: 1.2; text-wrap: balance; }
+  .it .nm .p { margin-left: 4mm; white-space: nowrap; }
+  .it .nm .gf { font-family: 'Caveat', cursive; font-weight: 700; color: var(--red); font-size: 1.05em; margin-left: 2mm; }
+  .it .ds { font-style: italic; font-size: calc(11pt * var(--k, 1)); line-height: 1.3; margin-top: .6mm; color: #333; text-wrap: balance; }
+  .foot { width: 100%; margin-top: 6mm; flex: none; display: flex; align-items: flex-end; justify-content: space-between; position: relative; z-index: 1; }
+  .foot .legend { font-size: 8.5pt; }
+  .foot .legend b { font-family: 'Caveat', cursive; color: var(--red); font-size: 13pt; margin-right: 1.5mm; }
+  .foot img { height: 8mm; width: auto; display: block; }
+  .deco { position: absolute; pointer-events: none; z-index: 0; }
+
+  @media print {
+    .bar { display: none; }
+    .wrap { background: #fff; padding: 0; display: block; min-height: 0; }
+    .sheet { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="bar"><button type="button" id="printBtn">Imprimer</button><small>A5 · marges « Aucune » · échelle 100 %</small></div>
+<div class="wrap" id="wrap"><div class="msg" id="msg">Chargement de la carte…</div></div>
+
+<script src="menu.js"></script>
+<script>
+{
+  const q = new URLSearchParams(location.search);
+  const ids = (q.get('s') || '').split(',').map(x => parseInt(x, 10)).filter(Boolean);
+  const showDesc = q.get('desc') !== '0';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const price = p => String(p || '').replace(/\.0$/, '');
+  const msg = t => { document.getElementById('wrap').innerHTML = '<div class="msg">' + esc(t) + '</div>'; };
+  document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+  const get = t => fetch(KAFE_SUPABASE.url + '/rest/v1/' + t, { headers: { apikey: KAFE_SUPABASE.anon, Authorization: 'Bearer ' + KAFE_SUPABASE.anon } })
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+
+  const FLAKE = '<g fill="none" stroke="#D7334F" stroke-width="1.3" stroke-linecap="round">' +
+    [0,60,120,180,240,300].map(a => '<g transform="rotate(' + a + ')"><path d="M0 0V-10M0 -6L-3 -9M0 -6L3 -9M0 -3L-2 -5M0 -3L2 -5"/></g>').join('') + '</g>';
+  const flake = (l, t, s, r, o) => '<svg class="deco" aria-hidden="true" viewBox="-11 -11 22 22" style="left:' + l + 'mm;top:' + t + 'mm;width:' + s + 'mm;height:' + s + 'mm;transform:rotate(' + r + 'deg);opacity:' + o + '">' + FLAKE + '</svg>';
+  const tree = (l, w, h) => '<svg class="deco" aria-hidden="true" viewBox="0 0 62 100" style="left:' + l + 'mm;bottom:12mm;width:' + w + 'mm;height:' + h + 'mm"><g fill="#D7334F"><polygon points="31,0 50,30 12,30"/><polygon points="31,18 56,56 6,56"/><polygon points="31,38 62,86 0,86"/><rect x="26" y="86" width="10" height="14"/></g></svg>';
+  const WINTER = flake(10,12,8,10,1) + flake(127,10,6,25,1) + flake(118,28,4.5,0,.8) + flake(20,30,4,30,.8) + flake(8,95,5,15,.6) +
+    flake(134,120,5,40,.6) + flake(132,70,3.5,0,.5) + flake(4,140,3.5,20,.5) + flake(38,190,3.5,0,.7) + tree(14,9.9,16) + tree(24,6.8,11) + tree(6.5,5.6,9);
+
+  if (!ids.length) { msg('Aucune rubrique choisie. Ouvre cette page depuis l\'artefact « Carte Kafé ».'); }
+  else Promise.all([
+    get('menu_sections?select=id,menu,parent_id,title,print_title,position&order=position,id'),
+    get('menu_items?select=id,section_id,name,description,price,tags,position&order=position,id'),
+  ]).then(([secs, items]) => {
+    const chosen = ids.map(id => secs.find(s => s.id === id)).filter(Boolean);
+    if (!chosen.length) return msg('Cette rubrique est masquée ou n\'existe plus.');
+    const first = chosen[0];
+    const title = q.get('t') || first.print_title || first.title;
+    const MENU_LABEL = { food: 'Food', drinks: 'Drinks' };
+    const itemsOf = id => items.filter(i => i.section_id === id);
+    const groups = [];
+    chosen.forEach(s => {
+      const own = itemsOf(s.id);
+      // En-tête : titre de la rubrique, ou Food / Drinks quand il répète le titre de la carte
+      const head = (s.print_title || s.title) === title || s.title === title ? (chosen.length > 1 ? MENU_LABEL[s.menu] : '') : s.title;
+      if (own.length) groups.push({ head, items: own });
+      secs.filter(c => c.parent_id === s.id).forEach(c => { const l = itemsOf(c.id); if (l.length) groups.push({ head: c.title, items: l }); });
+    });
+    if (!groups.length) return msg('Aucun plat visible dans cette rubrique.');
+    const hasGf = groups.some(g => g.items.some(i => (i.tags || []).includes('gf')));
+    const deco = (q.get('deco') || (/winter|hiver|noël|noel/i.test(title) ? 'winter' : 'none')) === 'winter';
+    document.title = 'Kafé | ' + title;
+
+    const itemEl = i => '<div class="it"><div class="nm">' + esc(i.name) + ((i.tags || []).includes('gf') ? '<span class="gf">gf</span>' : '') +
+      (i.price ? '<span class="p">' + esc(price(i.price)) + '</span>' : '') + '</div>' +
+      (showDesc && i.description ? '<div class="ds">' + esc(i.description) + '</div>' : '') + '</div>';
+    document.getElementById('wrap').innerHTML =
+      '<div class="sheet" id="sheet">' + (deco ? WINTER : '') +
+      '<div class="title">' + esc(title) + '</div>' +
+      '<div class="body" id="body">' + groups.map(g => '<section class="grp">' + (g.head ? '<h2>' + esc(g.head) + '</h2>' : '') +
+        '<div class="items">' + g.items.map(itemEl).join('') + '</div></section>').join('') + '</div>' +
+      '<div class="foot"><div class="legend">' + (hasGf ? '<b>gf</b>sans gluten' : '') + '</div><img src="assets/KAFE_logotype_crimson.png" alt="Kafé"></div>' +
+      '</div>';
+
+    // Ajuste la taille du texte pour que tout tienne sur l'A5 (réduit si ça déborde, grossit un peu s'il reste de la place)
+    const sheet = document.getElementById('sheet');
+    const fits = () => sheet.scrollHeight <= sheet.clientHeight + 1;
+    const fit = () => { let k = 1.25; sheet.style.setProperty('--k', k); while (!fits() && k > .5) { k -= .03; sheet.style.setProperty('--k', k.toFixed(2)); } };
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(fit);
+  }).catch(() => msg('Impossible de charger la carte. Vérifie ta connexion et recharge la page.'));
+}
+</script>
+</body>
+</html>

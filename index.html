@@ -261,16 +261,17 @@
     if (p === "0") return '<span class="price free">Offert</span>';
     return '<span class="price">' + p + ' €</span>';
   }
+  const escH = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function rowEl(it) {
     const tags = (it.tag || '').split(' ');
     const tag = (tags.includes('v') ? ' <span class="v">Végé</span>' : '') + (tags.includes('gf') ? ' <span class="v">Sans gluten</span>' : '');
-    const desc = it.desc ? '<span class="desc">' + it.desc + '</span>' : '<span class="dots"></span>';
-    return '<div class="menu-row" data-name="' + it.name.replace(/"/g,'&quot;') + '" data-price="' + it.price + '">' +
-      '<span class="name">' + it.name + tag + '</span>' + desc + priceEl(it.price) + '</div>';
+    const desc = it.desc ? '<span class="desc">' + escH(it.desc) + '</span>' : '<span class="dots"></span>';
+    return '<div class="menu-row" data-name="' + escH(it.name) + '" data-price="' + escH(it.price) + '">' +
+      '<span class="name">' + escH(it.name) + tag + '</span>' + desc + priceEl(escH(it.price)) + '</div>';
   }
   function groupEl(g) {
-    let h = '<div class="menu-group"><h3>' + g.title + (g.note ? ' <span class="note">' + g.note + '</span>' : '') + '</h3>';
-    if (g.sub) g.sub.forEach(s => { h += '<div class="menu-sub"><h4>' + s.title + '</h4><div class="menu-list">' + s.items.map(rowEl).join('') + '</div></div>'; });
+    let h = '<div class="menu-group"><h3>' + escH(g.title) + (g.note ? ' <span class="note">' + escH(g.note) + '</span>' : '') + '</h3>';
+    if (g.sub) g.sub.forEach(s => { h += '<div class="menu-sub">' + (s.title ? '<h4>' + escH(s.title) + '</h4>' : '') + '<div class="menu-list">' + s.items.map(rowEl).join('') + '</div></div>'; });
     else h += '<div class="menu-list">' + g.items.map(rowEl).join('') + '</div>';
     return h + '</div>';
   }
@@ -283,6 +284,9 @@
     document.querySelector('[data-menu="' + key + '"]').innerHTML = h2 + data.groups.map(groupEl).join('');
   }
   renderMenu('food'); renderMenu('drinks');
+  /* Carte à jour depuis Supabase ; en cas d'échec, la carte de secours (menu.js) reste affichée. */
+  loadKafeMenu().then(m => { KAFE_MENU.food = m.food; KAFE_MENU.drinks = m.drinks; renderMenu('food'); renderMenu('drinks'); })
+    .catch(e => console.warn('Carte Supabase indisponible, carte de secours affichée', e));
 
   /* ---- Business info ---- */
   const I = KAFE_INFO;
@@ -305,13 +309,13 @@
     summary.textContent = count+' article'+(count>1?'s':'')+' · '+fmt(total)+' €';
     sendLink.href = I.whatsapp+'?text='+encodeURIComponent('Bonjour Kafé, je souhaite commander :\n'+lines.join('\n')+'\n\nTotal : '+fmt(total)+' €');
   }
-  document.querySelectorAll('.clickable .menu-row').forEach(row => {
-    row.addEventListener('click', () => {
-      const name=row.dataset.name, price=row.dataset.price;
-      if (price==="") return;
-      const cur = order.get(name)||{price,qty:0}; cur.qty++; order.set(name,cur); refresh();
-    });
-  });
+  /* Délégation : les lignes sont redessinées quand la carte Supabase arrive. */
+  document.querySelectorAll('.clickable').forEach(sec => sec.addEventListener('click', e => {
+    const row = e.target.closest('.menu-row'); if (!row) return;
+    const name=row.dataset.name, price=row.dataset.price;
+    if (price==="") return;
+    const cur = order.get(name)||{price,qty:0}; cur.qty++; order.set(name,cur); refresh();
+  }));
   document.getElementById('orderClear').addEventListener('click', () => { order.clear(); refresh(); });
   function orderHref(){ if (order.size===0) return I.whatsapp; refresh(); return sendLink.href; }
   ['navOrder','footOrder'].forEach(id => document.getElementById(id).addEventListener('click', e => { e.preventDefault(); window.open(orderHref(),'_blank','noopener'); }));

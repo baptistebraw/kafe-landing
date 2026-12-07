@@ -135,6 +135,42 @@ const KAFE_MENU = {
 };
 
 /* ============================================================
+   Carte en ligne : Supabase (tables menu_sections / menu_items) est
+   la source de vérité, gérée depuis l'artefact « Carte Kafé ».
+   KAFE_MENU ci-dessus ne sert plus que de secours si Supabase ne répond pas.
+   Clé anon publique : lecture seule, et seulement des éléments visibles (RLS).
+   ============================================================ */
+const KAFE_SUPABASE = {
+  url: "https://hnnqbcfmoppcspewchxh.supabase.co",
+  anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhubnFiY2Ztb3BwY3NwZXdjaHhoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM1OTEwMzksImV4cCI6MjA4OTE2NzAzOX0.7TC5CA3TFKPAY_9NF5xhxJTLUKql1ZIz3ZehmnokK20",
+};
+/* Charge la carte depuis Supabase et la rend au même format que KAFE_MENU.
+   Une rubrique masquée masque aussi ses sous-rubriques ; une rubrique sans plat visible n'est pas affichée. */
+async function loadKafeMenu() {
+  const get = t => fetch(KAFE_SUPABASE.url + "/rest/v1/" + t, {
+    headers: { apikey: KAFE_SUPABASE.anon, Authorization: "Bearer " + KAFE_SUPABASE.anon },
+  }).then(r => { if (!r.ok) throw new Error("menu " + r.status); return r.json(); });
+  const [secs, items] = await Promise.all([
+    get("menu_sections?select=id,menu,parent_id,title,note,print_title,position&order=position,id"),
+    get("menu_items?select=id,section_id,name,description,price,tags,position&order=position,id"),
+  ]);
+  const toItem = it => ({ name: it.name, desc: it.description || "", price: it.price || "", tag: (it.tags || []).join(" ") });
+  const itemsOf = id => items.filter(i => i.section_id === id).map(toItem);
+  const out = { food: { label: "Food", groups: [] }, drinks: { label: "Drinks", groups: [] } };
+  secs.filter(s => !s.parent_id).forEach(s => {
+    const sub = secs.filter(c => c.parent_id === s.id).map(c => ({ title: c.title, items: itemsOf(c.id) })).filter(c => c.items.length);
+    const own = itemsOf(s.id);
+    const g = { id: s.id, title: s.title, note: s.note || "", print_title: s.print_title || "" };
+    if (sub.length) { g.sub = sub; if (own.length) g.sub.unshift({ title: "", items: own }); }
+    else if (own.length) g.items = own;
+    else return;
+    if (out[s.menu]) out[s.menu].groups.push(g);
+  });
+  if (!out.food.groups.length && !out.drinks.groups.length) throw new Error("menu vide");
+  return out;
+}
+
+/* ============================================================
    KAFÉ OFFICE — offre entreprises (page office.html)
    Formules reprises de apps/traiteur.html, prix de apps/menu.html.
    unit: "pers" = prix par personne · "pièce" = prix unitaire.
