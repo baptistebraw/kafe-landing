@@ -1,448 +1,328 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kafé | Café de spécialité, healthy food et offre entreprises, Paris 10e</title>
+<meta name="description" content="Café de spécialité torréfié par Fève et healthy food faite maison : chia pudding, overnight oats, bowls. 12 rue Martel, 75010 Paris. Du lundi au vendredi, 8h à 17h. Offre Office pour les entreprises.">
+<link rel="canonical" href="https://kafe.paris/">
+<meta property="og:title" content="Kafé, Specialty Coffee & Healthy Food">
+<meta property="og:description" content="Café de spécialité Fève, chia pudding, bowls et pâtisseries faits maison. 12 rue Martel, Paris 10e.">
+<meta property="og:type" content="restaurant">
+<meta property="og:url" content="https://kafe.paris/">
+<link rel="stylesheet" href="colors_and_type.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin:0; padding:0; background: var(--kafe-cream); color: var(--kafe-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
 
-  <!-- ═══════════════════════════════════════
-       SEO
-  ═══════════════════════════════════════ -->
-  <title>Kafé — Serendipity Coffee & Triangles · Paris 10e</title>
-  <meta name="description" content="Kafé, café de quartier au 12 rue Martel, Paris 10e. Coffee, sweets, triangles. Rejoignez notre programme de fidélité et obtenez votre café offert à l'ouverture.">
-  <meta name="keywords" content="café paris, coffee paris 10, kafé, rue martel, fidélité, loyalty card">
-  <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://kafe.paris">
+  /* ---------- NAV ---------- */
+  nav.kafe-nav {
+    position: fixed; top:0; left:0; right:0; z-index: 100;
+    display:flex; justify-content:space-between; align-items:center;
+    padding: 14px 24px; gap:16px; mix-blend-mode: difference; color:#fff;
+  }
+  nav.kafe-nav .brand { display:block; }
+  nav.kafe-nav .brand img { display:block; height:20px; width:auto; }
+  nav.kafe-nav ul { list-style:none; display:flex; gap:24px; margin:0; padding:0; }
+  nav.kafe-nav ul a { text-decoration:none; font-size:11px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; }
+  nav.kafe-nav ul a:hover { opacity:.6; }
+  .btn-order {
+    border:1.5px solid currentColor; border-radius:999px; text-decoration:none;
+    padding:9px 15px; font-weight:700; font-size:11px; letter-spacing:.12em; text-transform:uppercase; white-space:nowrap; cursor:pointer;
+  }
+  @media (max-width: 720px) { nav.kafe-nav ul { display:none; } }
 
-  <!-- Open Graph / partage réseaux sociaux -->
-  <meta property="og:title" content="Kafé — Serendipity Coffee & Triangles">
-  <meta property="og:description" content="Café de quartier au cœur du 10e. Coffee, sweets & triangles.">
-  <meta property="og:url" content="https://kafe.paris">
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="fr_FR">
+  /* ---------- FULL-BLEED PANELS ---------- */
+  a.panel:hover { opacity: 1; } /* les panneaux-liens restent opaques : sinon le hover global (charte) révèle le hero épinglé dessous */
+  .panel {
+    min-height: 100svh;
+    display:flex; flex-direction:column; justify-content:center; align-items:center;
+    position: sticky; top: 0; overflow:hidden; padding: 0;
+  }
+  /* Duotone grounds — pairings from colors_and_type.css */
+  .p-hero  { background: var(--kafe-sage);    color: var(--kafe-ink); }
+  .p-drinks{ background: var(--kafe-earth);   color: var(--kafe-peach); }
+  .p-food  { background: var(--kafe-crimson); color: var(--kafe-salmon); }
+  .p-luck  { background: var(--kafe-peach);   color: var(--kafe-ink); }
 
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,700;0,9..40,900;1,9..40,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  /* Giant wordmark — logotypes officiels (PNG transparents) */
+  .giant {
+    display:flex; align-items:center; justify-content:center;
+    width:100%; flex:1; user-select:none;
+  }
+  .giant img { width: 88vw; max-height: 60svh; height:auto; display:block; }
+  .p-hero { justify-content:flex-start; align-items:flex-start; }
+  .p-hero .giant { flex:0 0 auto; justify-content:flex-start; padding: 56px 20px 0; }
+  .p-hero .giant img { width: min(40vw, 640px); max-height:none; }
+  @media (max-width: 600px) { .p-hero .giant img { width: 100%; } .p-hero .corner.bl { max-width: 60vw; } }
+  .p-office { background: #FFFFFF; color: #CD001A; }
+  .p-office .giant { padding: 0 20px; }
+  .office-word { font-weight:900; font-size: 27vw; line-height:.78; letter-spacing:-.065em; text-transform:uppercase; white-space:nowrap; width:max-content; }
+  .p-office .corner.tl { max-width: 46vw; }
 
-  <!-- QR Code -->
-  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  /* corner labels inside a panel */
+  .corner { position:absolute; font-size:clamp(18px, 2.5vw, 38px); font-weight:700; line-height:1.2; letter-spacing:0; text-transform:uppercase; z-index:3; }
+  .corner.tl { top: 72px; left: 20px; }
+  .corner.tr { top: 72px; right: 20px; text-align:right; }
+  .corner.bl { bottom: 20px; left: 20px; }
+  .corner.br { bottom: 20px; right: 20px; text-align:right; }
+  .corner .tag { font-style:italic; text-transform:none; letter-spacing:0; font-size:16px; }
+  a.corner { text-decoration:none; }
+  a.corner:hover { opacity:.65; }
 
-  <style>
-    /* ═══════════════════════════════════════════════════════════
-       DESIGN SYSTEM
-       Toutes les valeurs modifiables sont ici.
-       Changer une variable = changer sur toute la page.
-    ═══════════════════════════════════════════════════════════ */
-    :root {
-      /* Palette */
-      --c-sage:   #7a9e8f;   /* vert sauge  — hero, footer       */
-      --c-clay:   #9b8070;   /* marron clay — section membership  */
-      --c-red:    #d93535;   /* rouge       — section food        */
-      --c-blush:  #f0b8a4;   /* rose        — section coffee      */
-      --c-sand:   #efd78a;   /* sable/jaune — section drinks      */
-      --c-cream:  #e5dfcf;   /* crème       — section triangles   */
-      --c-black:  #1a1916;   /* noir profond                      */
-      --c-white:  #ffffff;
+  /* ---------- MARQUEE ---------- */
+  .marquee { position:absolute; bottom: 96px; left:0; right:0; overflow:hidden; white-space:nowrap; z-index:2; opacity:.85; }
+  .marquee .track { display:inline-block; will-change:transform; animation: slide 24s linear infinite; }
+  .marquee .track span { font-size:34px; font-weight:500; letter-spacing:.02em; padding:0 24px; }
+  @keyframes slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .marquee .track { animation:none; } }
 
-      /* Typographie */
-      --f-display: 'DM Sans', sans-serif;
-      --f-mono:    'DM Mono', monospace;
+  .scrollcue { position:absolute; bottom: 28px; left:50%; transform:translateX(-50%); font-size:11px; font-weight:600; letter-spacing:.18em; text-transform:uppercase; z-index:3; }
 
-      /* Espacement sections */
-      --pad: clamp(40px, 8vw, 100px);
+  /* LUCK QR block */
+  .luck-cta { position:absolute; bottom:28px; right:24px; text-align:right; z-index:3; display:flex; flex-direction:column; align-items:flex-end; gap:10px; }
+  .luck-cta img { width:96px; height:96px; image-rendering: pixelated; }
 
-      /* Transitions */
-      --ease: cubic-bezier(0.16, 1, 0.3, 1);
-    }
+  /* ---------- MENU ---------- */
+  .menu-food  { background: var(--kafe-cream); }
+  .menu-drinks{ background: var(--kafe-offwhite); }
+  .menu-food, .menu-drinks, footer { position: relative; } /* passent au-dessus du panneau Luck épinglé */
+  .menu-section { padding: 72px 24px; max-width: 1100px; margin: 0 auto; }
+  .menu-section > h2 {
+    font-weight:900; font-size: clamp(44px, 9vw, 92px); line-height:.86; letter-spacing:-.03em;
+    text-transform:uppercase; color: var(--kafe-crimson); transform: scaleX(.82); transform-origin:left; margin: 0 0 36px;
+  }
+  .menu-section > h2.wm { transform: none; }
+  .menu-section > h2.wm img { height: clamp(44px, 9vw, 92px); width: auto; display: block; }
+  .menu-group { margin-bottom: 40px; }
+  .menu-group > h3 { font-weight:900; font-size:26px; text-transform:uppercase; letter-spacing:-.01em; margin:0; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+  .menu-group > h3 .note { font-weight:400; font-style:italic; font-size:14px; text-transform:none; letter-spacing:0; color: var(--fg-muted); }
+  .menu-sub h4 { font-weight:700; font-size:13px; letter-spacing:.16em; text-transform:uppercase; color: var(--kafe-crimson); margin: 22px 0 6px; }
+  .menu-list { display:flex; flex-direction:column; border-top:1.5px solid var(--kafe-ink); margin-top: 12px; }
+  .menu-row { display:flex; align-items:baseline; gap:16px; padding:14px 0; border-bottom:1.5px solid var(--kafe-ink); }
+  .clickable .menu-row { cursor:pointer; transition: background var(--dur-fast) var(--ease-out); }
+  .clickable .menu-row:hover { background: rgba(216,50,80,.06); }
+  .menu-row .name { font-weight:700; font-size:18px; }
+  .menu-row .name .v { font-size:11px; font-weight:600; letter-spacing:.1em; color: var(--kafe-grass); text-transform:uppercase; margin-left:6px; }
+  .menu-row .desc { flex:1; font-size:13px; font-style:italic; color: var(--fg-muted); }
+  .menu-row .dots { flex:1; border-bottom:1px dotted rgba(26,26,26,.35); transform: translateY(-4px); min-width:24px; }
+  .menu-row .price { font-weight:700; font-size:18px; color: var(--kafe-crimson); white-space:nowrap; }
+  .menu-row .price.free { color: var(--kafe-grass); }
 
-    /* ═══ Reset ═══ */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body { font-family: var(--f-display); color: var(--c-black); overflow-x: hidden; }
-    a { color: inherit; text-decoration: none; }
+  /* ---------- FOOTER ---------- */
+  footer { background: var(--kafe-sage); color: var(--kafe-ink); padding: 64px 24px 44px; }
+  .foot-grid { max-width: 1100px; margin: 0 auto; display:grid; grid-template-columns: 1.6fr 1fr 1fr; gap:40px; align-items:start; }
+  .foot-grid .lock img { display:block; height:44px; width:auto; }
+  .foot-grid .tag { font-style:italic; font-size:15px; margin-top:8px; }
+  footer h4 { font-size:11px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; opacity:.7; margin:0 0 12px; }
+  footer ul { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; font-size:15px; }
+  footer a { text-decoration:none; } footer a:hover { opacity:.65; }
+  .foot-order { display:inline-block; margin-top:16px; }
+  @media (max-width: 720px) { .foot-grid { grid-template-columns:1fr; gap:28px; } .foot-grid .lock img { height:34px; } }
 
-    /* ═══════════════════════════════════════════════════════════
-       HERO — Vert sauge, logo géant
-    ═══════════════════════════════════════════════════════════ */
-    .s-hero {
-      background: var(--c-sage);
-      min-height: 100svh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: var(--pad);
-      text-align: center;
-    }
-
-    .hero-logo {
-      width: clamp(200px, 60vw, 600px);
-      height: auto;
-      display: block;
-    }
-
-    .hero-tagline {
-      font-weight: 400;
-      font-size: clamp(14px, 2.2vw, 20px);
-      letter-spacing: 0.02em;
-      color: var(--c-black);
-      margin-top: clamp(20px, 4vw, 36px);
-      opacity: 0.75;
-    }
-
-    /* ═══════════════════════════════════════════════════════════
-       MANIFESTE — Eat / Drink / Meet
-    ═══════════════════════════════════════════════════════════ */
-    .s-manifesto {
-      background: var(--c-white);
-      min-height: 60svh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: var(--pad);
-    }
-
-    .manifesto-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0;
-    }
-
-    .manifesto-list span {
-      font-weight: 700;
-      font-size: clamp(52px, 13vw, 128px);
-      line-height: 1;
-      letter-spacing: -0.03em;
-    }
-
-    /* ═══════════════════════════════════════════════════════════
-       SECTIONS AVEC WATERMARK — mixin partagé
-    ═══════════════════════════════════════════════════════════ */
-    .s-watermark {
-      min-height: 50svh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: var(--pad);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .s-watermark .wm {
-      /*
-       * TODO — Remplacer par <img src="assets/FOOD.png" class="wm" alt="">
-       * ou laisser le texte CSS pour un rendu propre en attendant
-       */
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: clamp(130px, 38vw, 420px);
-      letter-spacing: -0.05em;
-      pointer-events: none;
-      user-select: none;
-    }
-
-    .s-watermark .label {
-      position: relative;
-      z-index: 1;
-      font-weight: 700;
-      font-size: clamp(32px, 8vw, 80px);
-      letter-spacing: -0.02em;
-    }
-
-    /* FOOD — rouge */
-    .s-food { background: var(--c-red); }
-    .s-food .wm  { color: rgba(255,255,255,0.15); }
-    .s-food .label { color: var(--c-white); }
-
-    /* DRINKS — sable */
-    .s-drinks { background: var(--c-sand); }
-    .s-drinks .wm  { color: rgba(255,255,255,0.45); }
-    .s-drinks .label { color: var(--c-black); }
-
-    /* COFFEE — rose */
-    .s-coffee { background: var(--c-blush); }
-    .s-coffee .wm  { color: rgba(255,255,255,0.38); }
-    .s-coffee .label { color: var(--c-black); }
-
-    /* ═══════════════════════════════════════════════════════════
-       SECTIONS SIMPLES
-    ═══════════════════════════════════════════════════════════ */
-    .s-simple {
-      min-height: 38svh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: var(--pad);
-    }
-
-    .s-simple .label {
-      font-weight: 700;
-      font-size: clamp(32px, 8vw, 80px);
-      letter-spacing: -0.02em;
-    }
-
-    .s-triangles { background: var(--c-cream); }
-    .s-triangles .label { font-weight: 400; }
-
-    .s-sweets    { background: var(--c-white); }
-    .s-not-coffee { background: var(--c-white); }
-
-    /* ═══════════════════════════════════════════════════════════
-       MEMBERSHIP — Clay, QR + perks + CTA
-    ═══════════════════════════════════════════════════════════ */
-    .s-membership {
-      background: var(--c-clay);
-      min-height: 100svh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: var(--pad);
-      text-align: center;
-      gap: clamp(28px, 5vw, 52px);
-    }
-
-    /* QR — en premier pour être "remonté" */
-    .qr-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .qr-box {
-      background: var(--c-white);
-      padding: 16px;
-      border-radius: 14px;
-      box-shadow: 0 8px 40px rgba(0,0,0,0.18);
-      display: inline-block;
-    }
-
-    /* QRCode.js génère canvas + img — on cache le canvas */
-    #qr canvas { display: none !important; }
-    #qr img    { display: block !important; width: 160px !important; height: 160px !important; }
-
-    .qr-hint {
-      font-family: var(--f-mono);
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.5);
-    }
-
-    /* Texte */
-    .m-eyebrow {
-      font-family: var(--f-mono);
-      font-size: 11px;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.55);
-    }
-
-    .m-headline {
-      font-weight: 700;
-      font-size: clamp(28px, 6vw, 64px);
-      line-height: 1.1;
-      letter-spacing: -0.02em;
-      color: var(--c-white);
-      max-width: 580px;
-    }
-
-    .m-perks {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .m-perks li {
-      font-size: clamp(15px, 2.5vw, 20px);
-      color: var(--c-white);
-      opacity: 0.88;
-      letter-spacing: 0.01em;
-    }
-
-    /* Bouton JOIN NOW */
-    .btn-join {
-      display: inline-block;
-      font-weight: 700;
-      font-size: clamp(18px, 4vw, 26px);
-      letter-spacing: -0.01em;
-      color: var(--c-black);
-      background: var(--c-white);
-      padding: clamp(16px, 3vw, 22px) clamp(36px, 7vw, 72px);
-      border: 3px solid var(--c-black);
-      transition: background 0.25s var(--ease), color 0.25s var(--ease);
-      cursor: pointer;
-    }
-
-    .btn-join:hover {
-      background: var(--c-black);
-      color: var(--c-white);
-    }
-
-    /* ═══════════════════════════════════════════════════════════
-       FOOTER — Vert sauge
-    ═══════════════════════════════════════════════════════════ */
-    .s-footer {
-      background: var(--c-sage);
-      padding: clamp(40px, 8vw, 80px) var(--pad) clamp(32px, 6vw, 60px);
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      grid-template-areas:
-        "info links"
-        "logo logo";
-      gap: clamp(32px, 5vw, 60px);
-      align-items: start;
-    }
-
-    .footer-info {
-      grid-area: info;
-      font-family: var(--f-mono);
-      font-size: 13px;
-      line-height: 1.9;
-      opacity: 0.8;
-    }
-
-    .footer-links {
-      grid-area: links;
-      font-family: var(--f-mono);
-      font-size: 13px;
-      line-height: 1.9;
-      text-align: right;
-    }
-
-    .footer-links a {
-      display: block;
-      opacity: 0.8;
-      transition: opacity 0.2s;
-    }
-    .footer-links a:hover { opacity: 1; }
-
-    .footer-logo {
-      grid-area: logo;
-      width: clamp(160px, 50vw, 500px);
-      height: auto;
-      display: block;
-    }
-
-    /* ═══ Responsive ═══ */
-    @media (max-width: 560px) {
-      .s-footer {
-        grid-template-columns: 1fr;
-        grid-template-areas: "info" "links" "logo";
-      }
-      .footer-links { text-align: left; }
-    }
-  </style>
+  /* ---------- ORDER BAR ---------- */
+  .orderbar { position: fixed; left:0; right:0; bottom:0; z-index:120; background: var(--kafe-grass); color: var(--kafe-cream);
+    display:flex; align-items:center; justify-content:space-between; gap:16px; padding:12px 20px; transform: translateY(120%); transition: transform var(--dur-base) var(--ease-out); }
+  .orderbar.show { transform: translateY(0); }
+  .orderbar .summary { font-size:14px; font-weight:600; }
+  .orderbar .actions { display:flex; gap:10px; align-items:center; }
+  .orderbar a, .orderbar button { border:none; border-radius:999px; padding:10px 16px; cursor:pointer; text-decoration:none; font-weight:700; font-size:12px; letter-spacing:.1em; text-transform:uppercase; }
+  .orderbar .send { background: var(--kafe-cream); color: var(--kafe-ink); }
+  .orderbar .clear { background: transparent; color: var(--kafe-cream); text-decoration:underline; }
+</style>
 </head>
 <body>
 
-  <!-- HERO ─────────────────────────────── -->
-  <section class="s-hero">
-    <img src="assets/kafe-wordmark.png" alt="Kafé" class="hero-logo">
-    <p class="hero-tagline">Serendipity Coffee &amp; Triangles</p>
-  </section>
+<nav class="kafe-nav">
+  <a class="brand" href="#top"><img src="assets/KAFE_logotype_white.png" alt="Kafé"></a>
+  <ul>
+    <li><a href="#food">Food</a></li>
+    <li><a href="#drinks">Drinks</a></li>
+    <li><a href="office.html">Office</a></li>
+    <li><a href="#visit">Visit</a></li>
+  </ul>
+  <a class="btn-order" id="navOrder" href="#">Commander ici →</a>
+</nav>
 
-  <!-- MANIFESTE ────────────────────────── -->
-  <section class="s-manifesto">
-    <div class="manifesto-list">
-      <span>Eat</span>
-      <span>Drink</span>
-      <span>Meet</span>
+<!-- HERO -->
+<section class="panel p-hero" id="top">
+  <h1 class="giant"><img src="assets/KAFE_logotype_black.png" alt="Kafé"></h1>
+  <div class="corner bl">Specialty coffee &amp; healthy food</div>
+  <div class="corner br">Eat in<br>Take away<br>Pick up</div>
+</section>
+
+<!-- DRINKS -->
+<a class="panel p-drinks" href="#drinks" style="text-decoration:none;">
+  <div class="giant"><img src="assets/DRINKS.png" alt="Drinks"></div>
+  <div class="marquee"><div class="track" id="trackA"></div></div>
+  <span class="corner br">More ↗</span>
+</a>
+
+<!-- FOOD -->
+<a class="panel p-food" href="#food" style="text-decoration:none;">
+  <div class="giant"><img src="assets/FOOD.png" alt="Food"></div>
+  <div class="marquee"><div class="track" id="trackB"></div></div>
+  <span class="corner br">More ↗</span>
+</a>
+
+<!-- OFFICE / entreprises -->
+<a class="panel p-office" href="office.html" style="text-decoration:none;">
+  <span class="corner tl">Petit-déj, bowls et pastries pour les équipes</span>
+  <div class="giant"><span class="office-word" data-fit>Office</span></div>
+  <div class="marquee"><div class="track" id="trackC"></div></div>
+  <span class="corner br">More ↗</span>
+</a>
+
+<!-- LUCK / loyalty -->
+<a class="panel p-luck" id="luckLink" href="#" style="text-decoration:none;">
+  <div class="giant"><img src="assets/LUCK.png" alt="Luck"></div>
+  <span class="corner bl">Join the club</span>
+  <span class="corner br">5% off<br>every visit</span>
+</a>
+
+<!-- FOOD MENU -->
+<section class="menu-food clickable">
+  <div class="menu-section" id="food" data-menu="food"></div>
+</section>
+
+<!-- DRINKS MENU -->
+<section class="menu-drinks clickable">
+  <div class="menu-section" id="drinks" data-menu="drinks"></div>
+</section>
+
+<footer id="visit">
+  <div class="foot-grid">
+    <div>
+      <div class="lock"><img src="assets/KAFE_logotype_black.png" alt="Kafé"></div>
+      <div class="tag">Specialty Coffee &amp; Healthy Food</div>
     </div>
-  </section>
-
-  <!-- MEMBERSHIP ───────────────────────── -->
-  <section class="s-membership">
-
-    <!-- QR code permanent → crée une nouvelle carte 5% à chaque scan -->
-    <div class="qr-wrap">
-      <div class="qr-box">
-        <div id="qr"></div>
-      </div>
-      <p class="qr-hint">Scanner pour rejoindre</p>
+    <div>
+      <h4>Adresse &amp; horaires</h4>
+      <ul>
+        <li id="fAddr">12 rue Martel, 75010 Paris</li>
+        <li id="fHours">Lundi au vendredi, 8h à 17h</li>
+        <li id="fModes">Eat in · Take away · Pick up</li>
+      </ul>
     </div>
-
-    <p class="m-eyebrow">Programme fidélité</p>
-
-    <h2 class="m-headline">Join the lucky ones at Kafé.</h2>
-
-    <ul class="m-perks">
-      <li>−5% sur chaque commande</li>
-      <li>Year long rewards</li>
-      <li>Opening Event Invitation</li>
-      <li>A chance to win your daily coffee free for 1 year</li>
-    </ul>
-
-    <a href="join.html" class="btn-join">JOIN NOW</a>
-
-  </section>
-
-  <!-- FOOD ─────────────────────────────── -->
-  <section class="s-watermark s-food">
-    <div class="wm" aria-hidden="true">FOOD</div>
-    <!-- TODO: <img src="assets/food-designed.png" class="wm" alt=""> -->
-  </section>
-
-  <!-- TRIANGLES ────────────────────────── -->
-  <section class="s-simple s-triangles">
-    <span class="label">Triangles</span>
-  </section>
-
-    <!-- SWEETS ───────────────────────────── -->
-  <section class="s-simple s-sweets">
-    <span class="label">Sweets</span>
-  </section>
-
-  <!-- DRINKS ───────────────────────────── -->
-  <section class="s-watermark s-drinks">
-    <div class="wm" aria-hidden="true">DRINKS</div>
-    <!-- TODO: <img src="assets/drinks-designed.png" class="wm" alt=""> -->
-  </section>
-
-  <!-- COFFEE ───────────────────────────── -->
-  <section class="s-simple s-coffee">
-    <span class="label">Coffee</span>
-  </section>
-
-  <!-- NOT COFFEE ───────────────────────── -->
-  <section class="s-simple s-not-coffee">
-    <span class="label">Not Coffee</span>
-  </section>
-
-  <!-- FOOTER ───────────────────────────── -->
-  <footer class="s-footer">
-    <div class="footer-info">
-      12, rue Martel 75010<br>
-      Monday to Friday<br>
-      8am – 6pm
+    <div>
+      <h4>Contact</h4>
+      <ul>
+        <li><a id="fWa" href="#">WhatsApp</a></li>
+        <li><a id="fIg" href="#">Instagram</a></li>
+        <li><a id="fMail" href="#">Email</a></li>
+        <li><a href="office.html">Kafé Office, pour les entreprises</a></li>
+      </ul>
+      <a class="btn-order foot-order" id="footOrder" href="#" style="border-color:var(--kafe-ink);">Commander ici →</a>
     </div>
-    <div class="footer-links">
-      <a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a>
-      <a href="mailto:hello@kafe.paris">Contact us</a>
-    </div>
-    <img src="assets/kafe-wordmark.png" alt="Kafé" class="footer-logo">
-  </footer>
+  </div>
+</footer>
 
-  <script>
-    // QR permanent → pointe vers /join.html
-    // Chaque scan = nouvelle carte 5% créée à la volée, sans expiration du QR
-    const joinUrl = window.location.origin + '/join.html';
-    new QRCode(document.getElementById('qr'), {
-      text: joinUrl,
-      width: 160,
-      height: 160,
-      colorDark:  '#1a1916',
-      colorLight: '#ffffff',
-      correctLevel: QRCode.CorrectLevel.M
+<div class="orderbar" id="orderbar">
+  <span class="summary" id="orderSummary">0 article</span>
+  <span class="actions">
+    <a class="send" id="orderSend" href="#" target="_blank" rel="noopener">Envoyer sur WhatsApp →</a>
+    <button class="clear" id="orderClear">Vider</button>
+  </span>
+</div>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CafeOrCoffeeShop",
+  "name": "Kafé",
+  "description": "Café de spécialité et healthy food faite maison. Sur place, à emporter, pick up. Offre traiteur pour les entreprises.",
+  "url": "https://kafe.paris/",
+  "servesCuisine": ["Coffee", "Healthy food", "Bowls", "Breakfast"],
+  "priceRange": "€€",
+  "address": { "@type": "PostalAddress", "streetAddress": "12 rue Martel", "postalCode": "75010", "addressLocality": "Paris", "addressCountry": "FR" },
+  "openingHoursSpecification": [{ "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday"], "opens": "08:00", "closes": "17:00" }]
+}
+</script>
+
+<script src="menu.js"></script>
+<script>
+  /* ---- Marquee: repeat "discover" enough to fill + loop seamlessly ---- */
+  function fillMarquee(id) {
+    const one = Array.from({length:12}, () => '<span>discover</span>').join('');
+    document.getElementById(id).innerHTML = one + one; // duplicate for -50% loop
+  }
+  fillMarquee('trackA'); fillMarquee('trackB');
+  document.getElementById('trackC').innerHTML = Array.from({length:2}, () =>
+    ['petit-déj','bowls','pastries','meetings','café Fève'].map(w => '<span>'+w+'</span>').join('').repeat(3)).join('');
+
+  /* ---- Render menu from data file ---- */
+  function priceEl(p) {
+    if (p === "") return '<span class="price"></span>';
+    if (p === "0") return '<span class="price free">Offert</span>';
+    return '<span class="price">' + p + ' €</span>';
+  }
+  function rowEl(it) {
+    const tag = it.tag === "v" ? ' <span class="v">Végé</span>' : '';
+    const desc = it.desc ? '<span class="desc">' + it.desc + '</span>' : '<span class="dots"></span>';
+    return '<div class="menu-row" data-name="' + it.name.replace(/"/g,'&quot;') + '" data-price="' + it.price + '">' +
+      '<span class="name">' + it.name + tag + '</span>' + desc + priceEl(it.price) + '</div>';
+  }
+  function groupEl(g) {
+    let h = '<div class="menu-group"><h3>' + g.title + (g.note ? ' <span class="note">' + g.note + '</span>' : '') + '</h3>';
+    if (g.sub) g.sub.forEach(s => { h += '<div class="menu-sub"><h4>' + s.title + '</h4><div class="menu-list">' + s.items.map(rowEl).join('') + '</div></div>'; });
+    else h += '<div class="menu-list">' + g.items.map(rowEl).join('') + '</div>';
+    return h + '</div>';
+  }
+  const WORDMARKS = { food: 'assets/FOOD_crimson.png', drinks: 'assets/DRINKS_crimson.png' };
+  function renderMenu(key) {
+    const data = KAFE_MENU[key];
+    const h2 = WORDMARKS[key]
+      ? '<h2 class="wm"><img src="' + WORDMARKS[key] + '" alt="' + data.label + '"></h2>'
+      : '<h2>' + data.label + '</h2>';
+    document.querySelector('[data-menu="' + key + '"]').innerHTML = h2 + data.groups.map(groupEl).join('');
+  }
+  renderMenu('food'); renderMenu('drinks');
+
+  /* ---- Business info ---- */
+  const I = KAFE_INFO;
+  const set = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
+  set('fAddr', I.address); set('fHours', I.hours); set('fModes', I.modes);
+  document.getElementById('fWa').href = I.whatsapp;
+  document.getElementById('fIg').href = I.instagram;
+  document.getElementById('fMail').href = 'mailto:' + I.email;
+  document.getElementById('luckLink').href = I.loyalty;
+
+  /* ---- Build order → WhatsApp ---- */
+  const order = new Map();
+  const bar = document.getElementById('orderbar'), summary = document.getElementById('orderSummary'), sendLink = document.getElementById('orderSend');
+  const fmt = n => (Math.round(n*100)/100).toString().replace('.', ',');
+  function refresh() {
+    let count=0, total=0, lines=[];
+    order.forEach((v,name) => { count+=v.qty; const p=parseFloat(v.price)||0; total+=p*v.qty; lines.push(v.qty+'× '+name+(p?' ('+fmt(p*v.qty)+' €)':'')); });
+    if (count===0) { bar.classList.remove('show'); return; }
+    bar.classList.add('show');
+    summary.textContent = count+' article'+(count>1?'s':'')+' · '+fmt(total)+' €';
+    sendLink.href = I.whatsapp+'?text='+encodeURIComponent('Bonjour Kafé, je souhaite commander :\n'+lines.join('\n')+'\n\nTotal : '+fmt(total)+' €');
+  }
+  document.querySelectorAll('.clickable .menu-row').forEach(row => {
+    row.addEventListener('click', () => {
+      const name=row.dataset.name, price=row.dataset.price;
+      if (price==="") return;
+      const cur = order.get(name)||{price,qty:0}; cur.qty++; order.set(name,cur); refresh();
     });
-  </script>
+  });
+  document.getElementById('orderClear').addEventListener('click', () => { order.clear(); refresh(); });
+  function orderHref(){ if (order.size===0) return I.whatsapp; refresh(); return sendLink.href; }
+  ['navOrder','footOrder'].forEach(id => document.getElementById(id).addEventListener('click', e => { e.preventDefault(); window.open(orderHref(),'_blank','noopener'); }));
 
+  /* ---- Mot géant calé pile sur la largeur, comme les wordmarks du live ---- */
+  function fitWords() {
+    document.querySelectorAll('[data-fit]').forEach(el => {
+      const box = el.parentElement, cs = getComputedStyle(box);
+      const avail = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      el.style.fontSize = '100px';
+      el.style.fontSize = (100 * avail / el.scrollWidth) + 'px';
+    });
+  }
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(fitWords);
+  addEventListener('resize', fitWords);
+</script>
 </body>
 </html>
